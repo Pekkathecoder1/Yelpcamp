@@ -1,0 +1,13 @@
+{
+  "tailwindCSS.includeLanguages": {
+    "ejs": "html"
+  },
+  "files.associations": {
+    "*.ejs": "html"
+  },
+  "editor.quickSuggestions": {
+    "strings": "on"
+  },
+  "tailwindCSS.experimental.configFile": "public/input.css",
+  "tailwindCSS.emmetCompletions": true
+}

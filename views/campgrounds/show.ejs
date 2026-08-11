@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        <%= campground.title %>
+    </title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body>
+    <%- include('../partials/navbar') %>
+        <%- include('../partials/flash') %>
+            <div class="max-w-3xl mx-auto p-6 mt-10 border rounded-lg shadow-sm bg-white">
+                <!-- Main Image -->
+                <img src="<%= campground.image %>" alt="<%= campground.title %>"
+                    class="w-full h-96 object-cover rounded-md mb-6">
+
+                <!-- Campground Details -->
+                <div class="mb-6">
+                    <h1 class="text-3xl font-bold text-slate-800 mb-1">
+                        <%= campground.title %>
+                    </h1>
+                    <p class="text-sm text-slate-500 mb-4">
+                        <%= campground.location %>
+                    </p>
+                    <p class="text-2xl font-bold text-slate-900 mb-4">
+                        $<%= campground.price %> <span class="text-base font-normal text-slate-500">/ night</span>
+                    </p>
+                    <p class="text-slate-700 leading-relaxed">
+                        <%= campground.description %>
+                    </p>
+                </div>
+
+                <!-- Action Links -->
+                <div class="flex gap-4 border-t pt-5">
+                    <a href="/campgrounds"
+                        class="px-4 py-2 border hover:bg-slate-50 text-slate-700 rounded-md font-medium text-sm transition-colors">
+                        Back to All
+                    </a>
+                    <a href="/campgrounds/<%= campground._id %>/edit"
+                        class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-md font-semibold text-sm transition-colors">
+                        Edit
+                    </a>
+                    <a href="/campgrounds/<%= campground._id %>/delete"
+                        class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-md font-semibold text-sm transition-colors">
+                        Delete
+                    </a>
+                </div>
+                <form action="POST">
+                    <div class="mt-5">
+                        <label for="Rating" class="block text-sm font-semibold text-slate-700 mb-1">Rating</label>
+                        <input id="Rating" name="review[rating]" type="range" min="1" max="5" step="1"
+                            class="w-full h-2 accent-blue-500 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                    </div>
+                    <div class="mt-5">
+                        <label for="Review" class="block text-sm font-semibold text-slate-700 mb-1">Review</label>
+                        <textarea id="Review" name="review[body]"
+                            class="border-2 border-slate-300 w-full h-24 p-2 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                            required></textarea>
+                    </div>
+                    <button
+                        class="px-4 py-2 bg-green-500 hover:bg-green-700 text-slate-950 rounded-md font-semibold text-sm transition-colors">Save</button>
+                </form>
+
+                <!-- Display Reviews -->
+                <% if (campground.reviews && campground.reviews.length> 0) { %>
+                    <div class="mt-8 pt-8 border-t border-slate-200">
+                        <h3 class="text-xl font-bold text-slate-800 mb-4">Reviews</h3>
+                        <div class="space-y-4">
+                            <% for (let review of campground.reviews) { %>
+                                <div class="p-4 border rounded-lg bg-slate-50 shadow-sm">
+                                    <p class="text-sm font-bold text-slate-800">Rating: <%= review.rating %> / 5 ★
+                                    </p>
+                                    <p class="text-slate-600 mt-2 whitespace-pre-line">
+                                        <%= review.body %>
+                                    </p>
+                                </div>
+                                <% } %>
+                        </div>
+                    </div>
+                    <% } %>
+            </div>
+
+            <%- include('../partials/footer') %>
+</body>
+
+</html>

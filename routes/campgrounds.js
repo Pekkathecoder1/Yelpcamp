@@ -1,0 +1,54 @@
+const express = require('express');
+const router = express.Router();
+const Campground = require('../models/campground');
+const { campgroundEditSchema } = require('../utils/schemas');
+const catchAsync = require('../Errors/catchAsync');
+const Apperror = require('../Errors/Apperror');
+
+router.get('/', catchAsync(async (req, res, next) => {
+    const campgrounds = await Campground.find({});
+    res.render('campgrounds/index', { campgrounds });
+}))
+
+router.get('/:id', catchAsync(async (req, res, next) => {
+    const { id } = req.params;
+    const campground = await Campground.findById(id).populate('reviews');
+    if (!campground) {
+        req.flash('error', 'Cannot find that campground!');
+        return res.redirect('/campgrounds');
+    }
+    res.render('campgrounds/show', { campground });
+}))
+
+router.get('/:id/delete', catchAsync(async (req, res, next) => {
+    const { id } = req.params;
+    await Campground.findByIdAndDelete(id);
+    req.flash('success', 'Successfully deleted campground!');
+    res.redirect('/campgrounds');
+}))
+
+router.post('/:id/edit', catchAsync(async (req, res, next) => {
+    const result = campgroundEditSchema.validate(req.body);
+    if (result.error) {
+        const msg = result.error.details.map(el => el.message).join(',');
+        throw new Apperror(msg, 400);
+    }
+
+    const { id } = req.params;
+    const camp = req.body;
+    await Campground.findByIdAndUpdate(id, { title: camp.title, price: camp.price, description: camp.description, location: camp.location });
+    req.flash('success', 'Successfully updated campground!');
+    res.redirect(`/campgrounds/${id}`);
+}))
+
+router.get('/:id/edit', catchAsync(async (req, res, next) => {
+    const { id } = req.params;
+    const campground = await Campground.findById(id);
+    if (!campground) {
+        req.flash('error', 'Cannot find that campground!');
+        return res.redirect('/campgrounds');
+    }
+    res.render('campgrounds/edit', { campground });
+}))
+
+module.exports = router;
