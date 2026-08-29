@@ -5,8 +5,9 @@ const Campground = require('../models/campground');
 const Review = require('../models/review');
 const catchAsync = require('../Errors/catchAsync');
 const Apperror = require('../Errors/Apperror');
+const { isLoggedIn, isOwnerToAccess } = require('../utils/middleware');
 
-router.post('/', catchAsync(async (req, res) => {
+router.post('/', isLoggedIn, isOwnerToAccess, catchAsync(async (req, res) => {
     const campground = await Campground.findById(req.params.id);
     const review = new Review(req.body.review);
     campground.reviews.push(review);
@@ -16,7 +17,7 @@ router.post('/', catchAsync(async (req, res) => {
     res.redirect(`/campgrounds/${campground._id}`);
 }))
 
-router.get('/:reviewId/delete', catchAsync(async (req, res) => {
+router.get('/:reviewId/delete', isLoggedIn, isOwnerToAccess, catchAsync(async (req, res) => {
     const { id, reviewId } = req.params;
     await Campground.findByIdAndUpdate(id, { $pull: { reviews: reviewId } });
     await Review.findByIdAndDelete(reviewId);

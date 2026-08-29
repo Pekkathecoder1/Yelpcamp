@@ -4,17 +4,18 @@ const Campground = require('../models/campground');
 const { campgroundSchema, campgroundEditSchema } = require('../utils/schemas');
 const catchAsync = require('../Errors/catchAsync');
 const Apperror = require('../Errors/Apperror');
+const { isLoggedIn, isOwnerToAccess } = require('../utils/middleware');
 
-router.get('/', catchAsync(async (req, res, next) => {
-    const campgrounds = await Campground.find({});
+router.get('/', isLoggedIn, catchAsync(async (req, res, next) => {
+    const campgrounds = await Campground.find({ author: res.locals.currentUser.id });
     res.render('campgrounds/index', { campgrounds });
 }))
 
-router.get('/new', (req, res) => {
+router.get('/new', isLoggedIn, (req, res) => {
     res.render('campgrounds/new');
 });
 
-router.post('/', catchAsync(async (req, res, next) => {
+router.post('/', isLoggedIn, catchAsync(async (req, res, next) => {
     const result = campgroundSchema.validate(req.body);
     if (result.error) {
         const msg = result.error.details.map(el => el.message).join(',');
@@ -22,13 +23,14 @@ router.post('/', catchAsync(async (req, res, next) => {
     }
 
     const camp = new Campground(req.body);
+    camp.author = res.locals.currentUser.id;
     await camp.save();
 
     req.flash('success', 'Successfully made a new campground!');
     res.redirect(`/campgrounds/${camp._id}`);
 }))
 
-router.get('/:id', catchAsync(async (req, res, next) => {
+router.get('/:id', isLoggedIn, isOwnerToAccess, catchAsync(async (req, res, next) => {
     const { id } = req.params;
     const campground = await Campground.findById(id).populate('reviews');
     if (!campground) {
@@ -38,14 +40,14 @@ router.get('/:id', catchAsync(async (req, res, next) => {
     res.render('campgrounds/show', { campground });
 }))
 
-router.get('/:id/delete', catchAsync(async (req, res, next) => {
+router.get('/:id/delete', isLoggedIn, isOwnerToAccess, catchAsync(async (req, res, next) => {
     const { id } = req.params;
     await Campground.findByIdAndDelete(id);
     req.flash('success', 'Successfully deleted campground!');
     res.redirect('/campgrounds');
 }))
 
-router.post('/:id/edit', catchAsync(async (req, res, next) => {
+router.post('/:id/edit', isLoggedIn, isOwnerToAccess, catchAsync(async (req, res, next) => {
     const result = campgroundEditSchema.validate(req.body);
     if (result.error) {
         const msg = result.error.details.map(el => el.message).join(',');
@@ -59,7 +61,7 @@ router.post('/:id/edit', catchAsync(async (req, res, next) => {
     res.redirect(`/campgrounds/${id}`);
 }))
 
-router.get('/:id/edit', catchAsync(async (req, res, next) => {
+router.get('/:id/edit', isLoggedIn, isOwnerToAccess, catchAsync(async (req, res, next) => {
     const { id } = req.params;
     const campground = await Campground.findById(id);
     if (!campground) {

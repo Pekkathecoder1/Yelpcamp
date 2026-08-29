@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const { JWT_SECRET } = require('../config/config');
+const Campground = require('../models/campground');
 
 const isLoggedIn = (req, res, next) => {
     const token = req.cookies && req.cookies.token;
@@ -37,4 +38,23 @@ const setCurrentUser = (req, res, next) => {
     next();
 };
 
-module.exports = { isLoggedIn, setCurrentUser };
+const isOwnerToAccess = async (req, res, next) => {
+    const { id } = req.params;
+    try {
+        const campground = await Campground.findById(id);
+        if (!campground) {
+            req.flash('error', 'Cannot find that campground!');
+            return res.redirect('/campgrounds');
+        }
+        if (!res.locals.currentUser || !campground.author || campground.author.toString() !== res.locals.currentUser.id) {
+            req.flash('error', 'You do not have permission to access this campground!');
+            return res.redirect('/campgrounds');
+        }
+        next();
+    } catch (err) {
+        req.flash('error', 'Something went wrong accessing this campground.');
+        return res.redirect('/campgrounds');
+    }
+};
+
+module.exports = { isLoggedIn, setCurrentUser, isOwnerToAccess };

@@ -40,14 +40,16 @@
                         class="px-4 py-2 border hover:bg-slate-50 text-slate-700 rounded-md font-medium text-sm transition-colors">
                         Back to All
                     </a>
-                    <a href="/campgrounds/<%= campground._id %>/edit"
-                        class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-md font-semibold text-sm transition-colors">
-                        Edit
-                    </a>
-                    <a href="/campgrounds/<%= campground._id %>/delete"
-                        class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-md font-semibold text-sm transition-colors">
-                        Delete
-                    </a>
+                    <% if (currentUser && campground.author && campground.author.toString() === currentUser.id) { %>
+                        <a href="/campgrounds/<%= campground._id %>/edit"
+                            class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-md font-semibold text-sm transition-colors">
+                            Edit
+                        </a>
+                        <a href="/campgrounds/<%= campground._id %>/delete"
+                            class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-md font-semibold text-sm transition-colors">
+                            Delete
+                        </a>
+                    <% } %>
                 </div>
                 <form action="POST">
                     <div class="mt-5">
