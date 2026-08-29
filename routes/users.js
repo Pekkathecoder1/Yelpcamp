@@ -14,6 +14,14 @@ router.get('/login', (req, res) => {
 
 router.post('/login', authController.login);
 
+router.get('/login/otp', (req, res) => {
+    res.render('users/login-otp');
+});
+
+router.post('/request-otp', authController.requestOTP);
+router.post('/verify-otp', authController.verifyOTP);
+
 router.get('/logout', authController.logout);
 
 module.exports = router;
+

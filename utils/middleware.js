@@ -2,7 +2,7 @@ const jwt = require('jsonwebtoken');
 const { JWT_SECRET } = require('../config/config');
 
 const isLoggedIn = (req, res, next) => {
-    const token = req.cookies.token;
+    const token = req.cookies && req.cookies.token;
     
     if (!token) {
         res.locals.currentUser = null;
@@ -23,7 +23,7 @@ const isLoggedIn = (req, res, next) => {
 };
 
 const setCurrentUser = (req, res, next) => {
-    const token = req.cookies.token;
+    const token = req.cookies && req.cookies.token;
     if (token) {
         try {
             const decoded = jwt.verify(token, JWT_SECRET);

@@ -1,13 +1,31 @@
 const express = require('express');
 const router = express.Router();
 const Campground = require('../models/campground');
-const { campgroundEditSchema } = require('../utils/schemas');
+const { campgroundSchema, campgroundEditSchema } = require('../utils/schemas');
 const catchAsync = require('../Errors/catchAsync');
 const Apperror = require('../Errors/Apperror');
 
 router.get('/', catchAsync(async (req, res, next) => {
     const campgrounds = await Campground.find({});
     res.render('campgrounds/index', { campgrounds });
+}))
+
+router.get('/new', (req, res) => {
+    res.render('campgrounds/new');
+});
+
+router.post('/', catchAsync(async (req, res, next) => {
+    const result = campgroundSchema.validate(req.body);
+    if (result.error) {
+        const msg = result.error.details.map(el => el.message).join(',');
+        throw new Apperror(msg, 400);
+    }
+
+    const camp = new Campground(req.body);
+    await camp.save();
+
+    req.flash('success', 'Successfully made a new campground!');
+    res.redirect(`/campgrounds/${camp._id}`);
 }))
 
 router.get('/:id', catchAsync(async (req, res, next) => {

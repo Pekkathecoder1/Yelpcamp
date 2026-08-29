@@ -31,6 +31,7 @@ const sessionConfig = {
     }
 }
 
+app.use(express.json());
 app.use(express.urlencoded({ extended: true }))
 app.use(express.static(path.join(__dirname, 'public')))
 app.use(session(sessionConfig));
@@ -60,29 +61,11 @@ app.get('/', (req, res) => {
     res.render('home');
 })
 
-app.post('/makecampground', catchAsync(async (req, res, next) => {
-    const result = campgroundSchema.validate(req.body);
-    if (result.error) {
-        const msg = result.error.details.map(el => el.message).join(',');
-        throw new Apperror(msg, 400);
-    }
-
-    const camp = new Campground(req.body);
-    await camp.save();
-
-    req.flash('success', 'Successfully made a new campground!');
-    res.redirect(`/campgrounds/${camp._id}`);
-}))
-
-app.get('/makecampground', catchAsync(async (req, res, next) => {
-    res.render('campgrounds/new');
-}))
-
 app.use('/', userRoutes);
 app.use('/campgrounds', campgroundsRoutes);
 app.use('/campgrounds/:id/reviews', reviewsRoutes);
 
-app.all(/.*/, (req, res, next) => {
+app.use((req, res, next) => {
     next(new Apperror("Page Not Foundddd", 404));
 });
 
