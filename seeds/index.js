@@ -4,7 +4,7 @@ if (process.env.NODE_ENV !== "production") {
 const mongoose = require('mongoose');
 const cities = require('./cities');
 const { places, descriptors } = require('./seedHelpers');
-const Campground = require('./models/campgrounds');
+const Campground = require('../models/campground');
 
 mongoose.connect(process.env.MONGO_URI)
     .then(() => {
@@ -30,7 +30,14 @@ const seedDB = async () => {
             title: `${sample(descriptors)} ${sample(places)}`,
             image: `https://picsum.photos/seed/${i}/600/400`,
             description: 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Distinctio error, inventore at reiciendis aspernatur ad dolorum nesciunt minima voluptatem sit.',
-            price: price
+            price: price,
+            geometry: {
+                type: 'Point',
+                coordinates: [
+                    cities[random1000].longitude,
+                    cities[random1000].latitude
+                ]
+            }
         });
 
         await camp.save();

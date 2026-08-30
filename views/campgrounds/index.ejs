@@ -6,13 +6,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>All Campgrounds</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" type="text/css" href="https://api.tomtom.com/maps-sdk-for-web/cdn/6.x/6.25.0/maps/maps.css">
+    <script src="https://api.tomtom.com/maps-sdk-for-web/cdn/6.x/6.25.0/maps/maps-web.min.js"></script>
+    <style>
+        .mapboxgl-popup-content {
+            border-radius: 0.5rem;
+            padding: 0;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+    </style>
 </head>
 
 <body>
     <%- include('../partials/navbar') %>
     <%- include('../partials/flash') %>
-        <div class="max-w-5xl mx-auto p-5">
-            <h1 class="text-3xl font-bold mb-6">All Campgrounds</h1>
+
+    <!-- TomTom Cluster Map Container -->
+    <div id="cluster-map" class="w-full h-[400px] shadow-inner border-b border-slate-200 bg-slate-100"></div>
+
+    <div class="max-w-5xl mx-auto p-5">
+        <h1 class="text-3xl font-bold mb-6 mt-4">All Campgrounds</h1>
             <div class="flex flex-col gap-6">
                 <% for(let campground of campgrounds) { %>
                     <div class="flex gap-6 border p-4 rounded-lg shadow-sm">
@@ -45,6 +58,58 @@
             </div>
         </div>
         <%- include('../partials/footer') %>
+
+        <script>
+            const tomtomApiKey = '<%= tomtomApiKey %>';
+            const campgrounds = <%- JSON.stringify(campgrounds) %>;
+            
+            // Initialize map
+            const map = tt.map({
+                key: tomtomApiKey,
+                container: 'cluster-map',
+                center: [-97, 38], // Default to center of US
+                zoom: 3
+            });
+
+            // Add navigation controls
+            map.addControl(new tt.NavigationControl());
+
+            const bounds = new tt.LngLatBounds();
+            let validCoordsCount = 0;
+
+            campgrounds.forEach(campground => {
+                if (campground.geometry && campground.geometry.coordinates) {
+                    const coords = campground.geometry.coordinates;
+                    // Skip [0,0] placeholder or invalid values
+                    if (coords[0] !== 0 || coords[1] !== 0) {
+                        bounds.extend(coords);
+                        validCoordsCount++;
+                    }
+
+                    const popup = new tt.Popup({ offset: 35 }).setHTML(`
+                        <div class="p-3 max-w-xs">
+                            <a href="/campgrounds/${campground._id}" class="font-bold text-blue-600 hover:text-blue-800 hover:underline text-sm block mb-1">
+                                ${campground.title}
+                            </a>
+                            <p class="text-xs text-slate-500 line-clamp-2">${campground.location}</p>
+                        </div>
+                    `);
+
+                    new tt.Marker()
+                        .setLngLat(coords)
+                        .setPopup(popup)
+                        .addTo(map);
+                }
+            });
+
+            // Fit map to fit all markers if we have any valid coordinates
+            if (validCoordsCount > 0) {
+                map.fitBounds(bounds, {
+                    padding: { top: 50, bottom: 50, left: 50, right: 50 },
+                    maxZoom: 15
+                });
+            }
+        </script>
 </body>
 
 </html>
