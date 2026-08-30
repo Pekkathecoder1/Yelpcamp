@@ -51,21 +51,77 @@
                         </a>
                     <% } %>
                 </div>
-                <form action="POST">
-                    <div class="mt-5">
-                        <label for="Rating" class="block text-sm font-semibold text-slate-700 mb-1">Rating</label>
-                        <input id="Rating" name="review[rating]" type="range" min="1" max="5" step="1"
-                            class="w-full h-2 accent-blue-500 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                <form action="/campgrounds/<%= campground._id %>/reviews" method="POST" class="mt-6 border-t border-slate-200 pt-6">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4">Leave a Review</h3>
+                    
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">Rating</label>
+                        <input type="hidden" id="rating-value" name="review[rating]" value="5" required>
+                        <div class="flex items-center gap-1" id="star-rating-container">
+                            <% for (let i = 1; i <= 5; i++) { %>
+                                <button type="button" data-rating="<%= i %>" class="star-btn focus:outline-none transition-transform duration-100 active:scale-95">
+                                    <svg class="w-8 h-8 text-amber-400 fill-current hover:scale-110 transition-transform" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+                                    </svg>
+                                </button>
+                            <% } %>
+                        </div>
                     </div>
-                    <div class="mt-5">
-                        <label for="Review" class="block text-sm font-semibold text-slate-700 mb-1">Review</label>
+
+                    <div class="mb-4">
+                        <label for="Review" class="block text-sm font-semibold text-slate-700 mb-2">Review Text</label>
                         <textarea id="Review" name="review[body]"
-                            class="border-2 border-slate-300 w-full h-24 p-2 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 text-sm"
-                            required></textarea>
+                            class="border border-slate-300 w-full h-24 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-sm transition-all shadow-sm"
+                            placeholder="Share your experience..." required></textarea>
                     </div>
-                    <button
-                        class="px-4 py-2 bg-green-500 hover:bg-green-700 text-slate-950 rounded-md font-semibold text-sm transition-colors">Save</button>
+                    
+                    <button type="submit"
+                        class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-lg text-sm transition-all shadow-md hover:shadow-lg active:scale-[0.98]">
+                        Submit Review
+                    </button>
                 </form>
+
+                <script>
+                    const starContainer = document.getElementById('star-rating-container');
+                    const ratingInput = document.getElementById('rating-value');
+                    const stars = starContainer.querySelectorAll('.star-btn');
+
+                    let currentRating = 5;
+
+                    function updateStars(rating) {
+                        stars.forEach((star, index) => {
+                            const starSvg = star.querySelector('svg');
+                            if (index < rating) {
+                                starSvg.classList.remove('text-slate-300');
+                                starSvg.classList.add('text-amber-400');
+                            } else {
+                                starSvg.classList.remove('text-amber-400');
+                                starSvg.classList.add('text-slate-300');
+                            }
+                        });
+                    }
+
+                    stars.forEach(star => {
+                        const rating = parseInt(star.getAttribute('data-rating'));
+                        
+                        // Highlight on hover
+                        star.addEventListener('mouseenter', () => {
+                            updateStars(rating);
+                        });
+                        
+                        // Restore actual rating on mouse leave
+                        star.addEventListener('mouseleave', () => {
+                            updateStars(currentRating);
+                        });
+                        
+                        // Set rating on click
+                        star.addEventListener('click', () => {
+                            currentRating = rating;
+                            ratingInput.value = rating;
+                            updateStars(rating);
+                        });
+                    });
+                </script>
 
                 <!-- Display Reviews -->
                 <% if (campground.reviews && campground.reviews.length> 0) { %>

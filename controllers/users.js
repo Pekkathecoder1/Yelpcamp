@@ -4,12 +4,15 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const { JWT_SECRET, GOOGLE_USER } = require('../config/config');
 const Apperror = require('../Errors/Apperror');
-const catchAsync = require('../Errors/catchAsync');
 const transporter = require('../services/email.service');
 
 const otpStore = {};
 
-const register = catchAsync(async (req, res) => {
+module.exports.renderRegisterForm = (req, res) => {
+    res.render('users/register');
+};
+
+module.exports.register = async (req, res) => {
     const { username, email, password } = req.body;
     
     const isAlreadyRegistered = await User.findOne({
@@ -42,9 +45,13 @@ const register = catchAsync(async (req, res) => {
     
     req.flash('success', 'Welcome to YelpCamp!');
     res.redirect('/campgrounds');
-});
+};
 
-const login = catchAsync(async (req, res) => {
+module.exports.renderLoginForm = (req, res) => {
+    res.render('users/login');
+};
+
+module.exports.login = async (req, res) => {
     const { username, password } = req.body;
     const user = await User.findOne({ username: username });
 
@@ -71,9 +78,13 @@ const login = catchAsync(async (req, res) => {
         req.flash('error', 'Wrong Password');
         res.redirect('/login');
     }
-});
+};
 
-const logout = (req, res) => {
+module.exports.renderOtpForm = (req, res) => {
+    res.render('users/login-otp');
+};
+
+module.exports.logout = (req, res) => {
     res.clearCookie('token');
     req.flash('success', 'Goodbye!');
     res.redirect('/campgrounds');
@@ -89,7 +100,7 @@ async function sendEmail(to, subject, text) {
     console.log("Email sent:", info.messageId);
 }
 
-const requestOTP = catchAsync(async (req, res) => {
+module.exports.requestOTP = async (req, res) => {
     const { email } = req.body;
     if (!email) {
         return res.status(400).json({ message: "Email is required" });
@@ -110,9 +121,9 @@ const requestOTP = catchAsync(async (req, res) => {
     );
 
     return res.status(200).json({ message: "OTP sent successfully" });
-});
+};
 
-const verifyOTP = catchAsync(async (req, res) => {
+module.exports.verifyOTP = async (req, res) => {
     const { email, otp } = req.body;
     if (!email || !otp) {
         return res.status(400).json({ message: "Email and OTP are required" });
@@ -161,7 +172,4 @@ const verifyOTP = catchAsync(async (req, res) => {
     });
 
     return res.status(200).json({ message: "Authenticated successfully via OTP", user, redirectUrl: "/campgrounds" });
-});
-
-module.exports = { register, login, logout, requestOTP, verifyOTP };
-
+};

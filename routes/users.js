@@ -1,27 +1,22 @@
 const express = require('express');
 const router = express.Router();
-const authController = require('../Authentication/auth.controller');
+const users = require('../controllers/users');
+const catchAsync = require('../Errors/catchAsync');
 
-router.get('/register', (req, res) => {
-    res.render('users/register');
-});
+router.route('/register')
+    .get(users.renderRegisterForm)
+    .post(catchAsync(users.register));
 
-router.post('/register', authController.register);
+router.route('/login')
+    .get(users.renderLoginForm)
+    .post(catchAsync(users.login));
 
-router.get('/login', (req, res) => {
-    res.render('users/login');
-});
+router.get('/login/otp', users.renderOtpForm);
 
-router.post('/login', authController.login);
+router.post('/request-otp', catchAsync(users.requestOTP));
+router.post('/verify-otp', catchAsync(users.verifyOTP));
 
-router.get('/login/otp', (req, res) => {
-    res.render('users/login-otp');
-});
-
-router.post('/request-otp', authController.requestOTP);
-router.post('/verify-otp', authController.verifyOTP);
-
-router.get('/logout', authController.logout);
+router.get('/logout', users.logout);
 
 module.exports = router;
 
