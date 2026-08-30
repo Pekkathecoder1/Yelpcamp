@@ -5,7 +5,7 @@ const reviews = require('../controllers/reviews');
 const catchAsync = require('../Errors/catchAsync');
 const { isLoggedIn, isOwnerToAccess } = require('../utils/middleware');
 
-router.post('/', isLoggedIn, isOwnerToAccess, catchAsync(reviews.createReview));
+router.post('/', isLoggedIn, catchAsync(reviews.createReview));
 
 router.get('/:reviewId/delete', isLoggedIn, isOwnerToAccess, catchAsync(reviews.deleteReview));
 

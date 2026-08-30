@@ -8,6 +8,15 @@
         <%= campground.title %>
     </title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" type="text/css" href="https://api.tomtom.com/maps-sdk-for-web/cdn/6.x/6.25.0/maps/maps.css">
+    <script src="https://api.tomtom.com/maps-sdk-for-web/cdn/6.x/6.25.0/maps/maps-web.min.js"></script>
+    <style>
+        .mapboxgl-popup-content {
+            border-radius: 0.5rem;
+            padding: 0;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+    </style>
 </head>
 
 <body>
@@ -50,6 +59,12 @@
                             Delete
                         </a>
                     <% } %>
+                </div>
+
+                <!-- Map Container -->
+                <div class="mt-6 border-t border-slate-200 pt-6">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4">Location Map</h3>
+                    <div id="map" class="w-full h-80 rounded-lg shadow-inner border border-slate-200"></div>
                 </div>
                 <form action="/campgrounds/<%= campground._id %>/reviews" method="POST" class="mt-6 border-t border-slate-200 pt-6">
                     <h3 class="text-lg font-bold text-slate-800 mb-4">Leave a Review</h3>
@@ -143,6 +158,37 @@
             </div>
 
             <%- include('../partials/footer') %>
+
+            <script>
+                const tomtomApiKey = '<%= tomtomApiKey %>';
+                const campground = <%- JSON.stringify(campground) %>;
+                
+                // Fallback coordinates if geometry is not populated (e.g. legacy data)
+                const coordinates = (campground.geometry && campground.geometry.coordinates) 
+                    ? campground.geometry.coordinates 
+                    : [0, 0];
+
+                const map = tt.map({
+                    key: tomtomApiKey,
+                    container: 'map',
+                    center: coordinates,
+                    zoom: 12
+                });
+                
+                // Add zoom and navigation controls
+                map.addControl(new tt.NavigationControl());
+                
+                // Add marker with popup
+                new tt.Marker()
+                    .setLngLat(coordinates)
+                    .setPopup(new tt.Popup({ offset: 35 }).setHTML(`
+                        <div class="p-3">
+                            <h4 class="font-bold text-slate-800 text-sm">${campground.title}</h4>
+                            <p class="text-xs text-slate-500 mt-1">${campground.location}</p>
+                        </div>
+                    `))
+                    .addTo(map);
+            </script>
 </body>
 
 </html>

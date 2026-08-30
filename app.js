@@ -43,6 +43,7 @@ app.use(setCurrentUser);
 app.use((req, res, next) => {
     res.locals.success = req.flash('success');
     res.locals.error = req.flash('error');
+    res.locals.tomtomApiKey = process.env.TOMTOM_API_KEY;
     next();
 });
 

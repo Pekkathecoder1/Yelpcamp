@@ -1,6 +1,6 @@
 <nav class="bg-slate-900 border-b border-slate-800 text-slate-100">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-16">
+        <div class="flex items-center justify-between h-16 w-full">
             <div class="flex items-center gap-8">
                 <!-- Logo / Brand (YelpCamp) -->
                 <a href="/campgrounds" class="flex items-center gap-2 group">
@@ -29,18 +29,19 @@
                         New Campground
                     </a>
                 </div>
-                
-                <!-- Auth Links for large screens -->
-                <div class="hidden md:flex items-center gap-4 ml-auto">
-                    <% if(!currentUser) { %>
-                        <a href="/login" class="text-slate-300 hover:text-white font-medium transition-colors">Login</a>
-                        <a href="/register" class="text-slate-300 hover:text-white font-medium transition-colors">Register</a>
-                    <% } else { %>
-                        <span class="text-amber-500 font-medium">Hi, <%= currentUser.username %>!</span>
-                        <a href="/logout" class="text-slate-300 hover:text-white font-medium transition-colors">Logout</a>
-                    <% } %>
-                </div>
             </div>
+
+            <!-- Auth Links for large screens -->
+            <div class="hidden md:flex items-center gap-4">
+                <% if(!currentUser) { %>
+                    <a href="/login" class="text-slate-300 hover:text-white font-medium transition-colors">Login</a>
+                    <a href="/register" class="text-slate-300 hover:text-white font-medium transition-colors">Register</a>
+                <% } else { %>
+                    <span class="text-amber-500 font-medium">Hi, <%= currentUser.username %>!</span>
+                    <a href="/logout" class="text-slate-300 hover:text-white font-medium transition-colors">Logout</a>
+                <% } %>
+            </div>
+
             <!-- Simple navbar links for mobile / small screens -->
             <div class="flex md:hidden gap-4">
                 <a href="/"
