@@ -1,5 +1,5 @@
 const express = require('express');
-// mergeParams: true is required so this router can access :id from the parent route in app.js
+// mergeParams: true is required so this router  access :id from the parent route in app.js
 const router = express.Router({ mergeParams: true });
 const reviews = require('../controllers/reviews');
 const catchAsync = require('../Errors/catchAsync');
